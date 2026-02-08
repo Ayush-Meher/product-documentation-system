@@ -27,7 +27,7 @@ setup_postdata($pds_doc);
                 <?php echo esc_html($pds_product->post_title); ?>
             </a>
             <span style="margin: 0 8px;">›</span>
-            <span style="color: #666;"><?php echo esc_html($pds_version->name); ?></span>
+            <span style="color: #666;"><?php echo esc_html($pds_version); ?></span>
             <span style="margin: 0 8px;">›</span>
             <strong><?php echo esc_html($pds_doc->post_title); ?></strong>
         </nav>
@@ -44,7 +44,7 @@ setup_postdata($pds_doc);
                         </h2>
                     </div>
                     <div style="background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; font-weight: 600;">
-                        Version <?php echo esc_html($pds_version->name); ?>
+                        Version <?php echo esc_html($pds_version); ?>
                     </div>
                 </div>
             </div>

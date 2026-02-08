@@ -64,13 +64,6 @@ class PDS_URL_Handler {
             return;
         }
         
-        // Verify version exists
-        $version = get_term_by('slug', $version_slug, 'product_version');
-        if (!$version) {
-            $this->show_404('Version not found');
-            return;
-        }
-        
         // Find documentation
         $docs = get_posts(array(
             'post_type' => 'documentation',
@@ -82,10 +75,6 @@ class PDS_URL_Handler {
                     'key' => '_pds_product_id',
                     'value' => $product->ID,
                 ),
-                array(
-                    'key' => '_pds_product_version',
-                    'value' => $version_slug,
-                ),
             ),
         ));
         
@@ -94,11 +83,20 @@ class PDS_URL_Handler {
             return;
         }
         
+        // Verify version matches
+        $doc_version = get_post_meta($docs[0]->ID, '_pds_product_version', true);
+        
+        // Compare using sanitized slugs
+        if (sanitize_title($doc_version) !== $version_slug) {
+            $this->show_404('Version mismatch');
+            return;
+        }
+        
         // Store for template and access control
         global $pds_doc, $pds_product, $pds_version;
         $pds_doc = $docs[0];
         $pds_product = $product;
-        $pds_version = $version;
+        $pds_version = $doc_version; // Use the actual version from doc meta
         
         // CHECK ACCESS BEFORE LOADING TEMPLATE
         $this->check_access();
@@ -142,15 +140,6 @@ class PDS_URL_Handler {
         // Convert to integers for comparison
         $product_id = intval($pds_product->ID);
         $accessible_products = array_map('intval', $accessible_products);
-        
-        // Debug logging
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('PDS ACCESS CHECK:');
-            error_log('  User ID: ' . $user_id);
-            error_log('  Product ID: ' . $product_id);
-            error_log('  Accessible Products: ' . print_r($accessible_products, true));
-            error_log('  Has Access: ' . (in_array($product_id, $accessible_products, true) ? 'YES' : 'NO'));
-        }
         
         if (!in_array($product_id, $accessible_products, true)) {
             $this->deny_access();

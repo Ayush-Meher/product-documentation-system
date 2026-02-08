@@ -1,12 +1,16 @@
 <?php
 /**
  * Plugin Name: Product Documentation System
- * Plugin URI: https://github.com/yourusername/product-documentation-system
- * Description: Professional product documentation system with versioning, custom URLs, and access control
+ * Plugin URI: https://github.com/ayush-meher/product-documentation-system
+ * Description: Professional product documentation system with version control, custom URL routing, and granular user access management. Create versioned documentation for multiple products with beautiful URLs and server-side access control.
  * Version: 2.0.0
- * Author: Your Name
+ * Author: Ayush Meher
  * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: product-doc-system
+ * Domain Path: /languages
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
  */
 
 if (!defined('ABSPATH')) {
@@ -35,18 +39,16 @@ class Product_Documentation_System {
     
     private function load_dependencies() {
         require_once PDS_PLUGIN_DIR . 'includes/class-post-types.php';
-        require_once PDS_PLUGIN_DIR . 'includes/class-taxonomies.php';
         require_once PDS_PLUGIN_DIR . 'includes/class-meta-boxes.php';
         require_once PDS_PLUGIN_DIR . 'includes/class-url-handler.php';
-        // Access control is now handled in URL handler
+        require_once PDS_PLUGIN_DIR . 'includes/class-admin-pages.php';
     }
     
     private function init_hooks() {
         PDS_Post_Types::get_instance();
-        PDS_Taxonomies::get_instance();
         PDS_Meta_Boxes::get_instance();
         PDS_URL_Handler::get_instance();
-        // Access control is now handled in URL handler
+        PDS_Admin_Pages::get_instance();
         
         register_activation_hook(__FILE__, array($this, 'activate'));
         register_deactivation_hook(__FILE__, array($this, 'deactivate'));
@@ -54,7 +56,6 @@ class Product_Documentation_System {
     
     public function activate() {
         PDS_Post_Types::get_instance()->register();
-        PDS_Taxonomies::get_instance()->register();
         PDS_URL_Handler::get_instance()->add_rewrite_rules();
         flush_rewrite_rules();
     }
