@@ -1,4 +1,4 @@
-# Product Documentation System v2.0
+# Product Documentation System
 
 **Author:** Ayush Meher  
 **Version:** 2.0.0  
